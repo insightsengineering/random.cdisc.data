@@ -174,13 +174,15 @@ radlb <- function(adsl,
     dplyr::mutate(LBSTRESC = factor(dplyr::case_when(
       PARAMCD == "ALT" ~ "<7",
       PARAMCD == "CRP" ~ "<8",
-      PARAMCD == "IGA" ~ ">3"
+      PARAMCD == "IGA" ~ ">3",
+      TRUE ~ NA_character_
     ))) %>%
-    dplyr::rowwise() %>%
-    dplyr::mutate(LOQFL = factor(
-      ifelse(eval(parse(text = paste(AVAL, LBSTRESC))), "Y", "N")
-    )) %>%
-    dplyr::ungroup() %>%
+    dplyr::mutate(LOQFL = factor(dplyr::case_when(
+      LBSTRESC == "<7" ~ dplyr::if_else(AVAL < 7, "Y", "N"),
+      LBSTRESC == "<8" ~ dplyr::if_else(AVAL < 8, "Y", "N"),
+      LBSTRESC == ">3" ~ dplyr::if_else(AVAL > 3, "Y", "N"),
+      TRUE ~ "N"
+    ))) %>%
     dplyr::group_by(USUBJID, PARAMCD, BASETYPE) %>%
     dplyr::mutate(BNRIND = ANRIND[ABLFL == "Y"]) %>%
     dplyr::ungroup() %>%
