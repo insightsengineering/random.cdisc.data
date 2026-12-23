@@ -67,3 +67,40 @@ test_that("radcm works with who_coding = TRUE", {
   adsl <- radsl(cached = TRUE)
   expect_silent(radcm(adsl, who_coding = TRUE))
 })
+
+test_that("radlb works with custom paramcd values", {
+  adsl <- radsl(N = 1, study_duration = 2, with_trt02 = FALSE, seed = 1)
+  expect_silent(
+    adlb <- radlb(
+      adsl = adsl,
+      lbcat = c("URINE", "URINE", "URINE"),
+      param = c("Param1", "Param2", "Param3"),
+      paramcd = c("ALT", "CRP", "TEST"),
+      paramu = c("mg/L", "mg/L", "mg/L"),
+      aval_mean = c(18, 9, 2.9),
+      n_assessments = 3L,
+      n_days = 7L,
+      visit_format = "WEEK",
+      seed = 1
+    )
+  )
+  expect_s3_class(adlb, "data.frame")
+  expect_setequal(as.character(unique(adlb$PARAMCD)), c("ALT", "CRP", "TEST"))
+  expect_true(all(adlb$LOQFL[adlb$PARAMCD == "TEST"] == "N"))
+
+  expect_silent(
+    adlb_custom <- radlb(
+      adsl = adsl,
+      lbcat = c("URINE", "URINE", "URINE"),
+      param = c("Param1", "Param2", "Param3"),
+      paramcd = c("T1", "T2", "T3"),
+      paramu = c("mg/L", "mg/L", "mg/L"),
+      aval_mean = c(18, 9, 2.9),
+      n_assessments = 3L,
+      n_days = 7L,
+      visit_format = "WEEK",
+      seed = 1
+    )
+  )
+  expect_true(all(adlb_custom$LOQFL == "N"))
+})
